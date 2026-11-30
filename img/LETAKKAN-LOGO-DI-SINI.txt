@@ -1,0 +1,6 @@
+Letakkan file logo BPR Mitra Lestari di folder ini dengan nama persis:
+
+    logo-bpr.png
+
+Logo dipakai di sidebar, dan di halaman login jika Tampilan Login > "Tampilkan logo & nama bank" diaktifkan.
+Berkas ini boleh dihapus setelah logo diletakkan.
