@@ -155,6 +155,9 @@ const gayaStyle = (k, src) => {
 };
 
 
+// Geser posisi nama produk (px) dari menu Tampilan Login
+const geserStyle = T => `position:relative;left:${Number(T.judul_produk_geser_x) || 0}px;top:${Number(T.judul_produk_geser_y) || 0}px`;
+
 Pages.login = () => {
   const T = Object.assign({}, LOGIN_DEFAULT, App.tampilan || {});
   const pOv = Number(T.overlay_persen);
@@ -174,7 +177,7 @@ Pages.login = () => {
       ${tampilBrand ? `<div class="brand-row"><img class="brand-logo" src="img/logo-bpr.png" alt="Logo BPR Mitra Lestari">
         <b style="${gayaStyle('brand', App.gaya)}">${esc(App.brand)}</b></div>` : ''}
       <h1 style="${gayaStyle('judul_utama', App.gaya)}">${esc(T.judul_utama).replace(/\n/g, '<br>')}</h1>
-      <h3 style="${gayaStyle('judul_produk', App.gaya)}">${esc(T.judul_produk)}</h3>
+      ${T.judul_produk ? `<h3 style="${gayaStyle('judul_produk', App.gaya)};${geserStyle(T)}">${esc(T.judul_produk)}</h3>` : ''}
       <p style="${gayaStyle('deskripsi', App.gaya)}">${esc(T.deskripsi)}</p>
       <ul class="feat" style="${gayaStyle('fitur', App.gaya)}">${fitur.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     </section>
@@ -374,7 +377,9 @@ Pages.daftar = async () => {
             <td>${badge(x.status)}</td>
             <td>${tgl(x.dibuat)}</td>
             <td class="aksi-2">
-              ${bisaUbah(x) ? `<a class="btn-secondary sm" href="#/permohonan/${esc(x.id)}/edit/1">Ubah</a>` : ''}
+              ${bisaUbah(x) ? `<a class="btn-primary sm" href="#/permohonan/${esc(x.id)}/edit/1">Ubah</a>` : ''}
+              <a class="btn-primary sm" href="#/memo/${esc(x.id)}">Lihat Memo</a>
+              <button class="btn-primary sm" data-cetak="${esc(x.id)}">Cetak PDF</button>
               ${bisaRevisi(x) ? `<button class="btn-secondary sm" data-revisi="${esc(x.id)}">Revisi</button>` : ''}
               ${bisaBatal(x) ? `<button class="btn-danger-outline sm" data-batal="${esc(x.id)}" data-nama="${esc(x.nama_debitur)}">Batalkan</button>` : ''}
             </td>
@@ -385,6 +390,8 @@ Pages.daftar = async () => {
   // Pembatalan: data tidak dihapus, hanya ditandai "Dibatalkan"
 
   $('#tbl').onclick = async e => {
+    const ct = e.target.closest('[data-cetak]');
+    if (ct) return cetakMemo(ct.dataset.cetak);
     const rv = e.target.closest('[data-revisi]');
     if (rv) {
       const r = await Api.call('revise', { id: rv.dataset.revisi });
@@ -555,6 +562,24 @@ Pages.detail = async id => {
   };
 };
 
+// Cetak memo: dibuka di jendela baru (bukan iframe) agar dialog cetak selalu muncul.
+// Jendela dibuka dulu (masih dalam klik pengguna) agar tidak diblokir pop-up.
+function cetakHtml(html) {
+  const w = window.open('', '_blank');
+  if (!w) return Toast.show('Izinkan pop-up untuk situs ini agar memo dapat dicetak.', 'error');
+  w.document.open(); w.document.write(html); w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 600);
+}
+async function cetakMemo(id) {
+  const w = window.open('', '_blank');
+  if (!w) return Toast.show('Izinkan pop-up untuk situs ini agar memo dapat dicetak.', 'error');
+  w.document.write('<p style="font-family:sans-serif;padding:24px">Menyiapkan memo…</p>');
+  const r = await Api.call('memo', { id });
+  if (!r.ok) { w.close(); return Toast.show(r.msg, 'error'); }
+  w.document.open(); w.document.write(r.html); w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 600);
+}
+
 async function downloadPdf(id) {
   const r = await Api.call('pdf', { id });
   if (!r.ok) return Toast.show(r.msg, 'error');
@@ -582,7 +607,7 @@ Pages.memo = async id => {
     <section class="card"><iframe class="memo-frame memo-full" title="Memo analisis kredit" sandbox="allow-same-origin"></iframe></section>`;
   const fr = $('.memo-frame');
   fr.srcdoc = m.html;
-  $('#bCetakPdf').onclick = () => { fr.contentWindow.focus(); fr.contentWindow.print(); };
+  $('#bCetakPdf').onclick = () => cetakHtml(m.html);
   const bp = $('#bPdf');
   if (bp) bp.onclick = () => downloadPdf(id);
 };
@@ -1006,7 +1031,9 @@ Pages.adminTampilan = async () => {
         <form id="fTeks" class="grid-2">
           ${fld('Judul utama (Enter untuk baris baru)',
             `<textarea class="input" rows="2" name="judul_utama">${esc(T.judul_utama || '')}</textarea>`, { wide: true })}
-          ${fld('Nama produk', `<input class="input" name="judul_produk" value="${esc(T.judul_produk || '')}">`)}
+          ${fld('Nama produk', `<input class="input" name="judul_produk" value="${esc(T.judul_produk || '')}">`, { hint: 'Opsional. Boleh dikosongkan.' })}
+          ${fld('Geser nama produk ke kanan / kiri (px)', `<input class="input" type="number" min="-300" max="300" name="judul_produk_geser_x" value="${esc(T.judul_produk_geser_x ?? 0)}">`, { hint: 'Angka negatif = ke kiri. Contoh: -20 atau 40.' })}
+          ${fld('Geser nama produk ke bawah / atas (px)', `<input class="input" type="number" min="-300" max="300" name="judul_produk_geser_y" value="${esc(T.judul_produk_geser_y ?? 0)}">`, { hint: 'Angka negatif = ke atas. Contoh: -10 atau 30.' })}
           ${fld('Judul kartu login', `<input class="input" name="judul_kartu" value="${esc(T.judul_kartu || '')}">`)}
           ${fld('Subjudul kartu login', `<input class="input" name="subjudul_kartu" value="${esc(T.subjudul_kartu || '')}">`, { wide: true })}
           ${fld('Deskripsi', `<textarea class="input" rows="3" name="deskripsi">${esc(T.deskripsi || '')}</textarea>`, { wide: true })}
@@ -1060,7 +1087,7 @@ Pages.adminTampilan = async () => {
       <div class="lp-txt">
         ${tampilBrand ? `<div class="lp-brand" style="${st('brand')}"><img class="brand-logo" src="img/logo-bpr.png" alt="">${esc(App.brand)}</div>` : ''}
         <h3 style="${st('judul_utama')}">${esc(v('judul_utama')).replace(/\n/g, '<br>')}</h3>
-        <h5 style="${st('judul_produk')}">${esc(v('judul_produk'))}</h5>
+        ${v('judul_produk') ? `<h5 style="${st('judul_produk')};position:relative;left:${Number(v('judul_produk_geser_x')) || 0}px;top:${Number(v('judul_produk_geser_y')) || 0}px">${esc(v('judul_produk'))}</h5>` : ''}
         <p style="${st('deskripsi')}">${esc(v('deskripsi'))}</p>
         <ul style="${st('fitur')}">${fit.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       </div>
@@ -1082,8 +1109,10 @@ Pages.adminTampilan = async () => {
     e.preventDefault();
     const f = e.target;
     const nilai = {};
-    ['judul_utama', 'judul_produk', 'judul_kartu', 'subjudul_kartu', 'deskripsi', 'overlay_persen']
+    ['judul_utama', 'judul_produk', 'judul_kartu', 'subjudul_kartu', 'deskripsi', 'overlay_persen', 'judul_produk_geser_x', 'judul_produk_geser_y']
       .forEach(k => { nilai[k] = f.querySelector(`[name=${k}]`).value.trim(); });
+    nilai.judul_produk_geser_x = nilai.judul_produk_geser_x || '0';
+    nilai.judul_produk_geser_y = nilai.judul_produk_geser_y || '0';
     $$('[name^="warna_"],[name^="ukuran_"]', f).forEach(x => { nilai[x.name] = x.value.trim(); });
     nilai.fitur = $$('[data-fitur]', f).map(x => x.value.trim()).filter(Boolean).join('|');
     nilai.tampil_brand = f.querySelector('[name=tampil_brand]').checked ? '1' : '0';

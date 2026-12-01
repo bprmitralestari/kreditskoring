@@ -505,6 +505,15 @@ td.ket { font-size: 12px; color: var(--text-2); min-width: 120px; }
 
 /* v5.5 */
 .brand-logo{width:40px;height:40px;object-fit:contain;flex:0 0 auto;border-radius:10px;background:#fff;padding:3px}
-.nav-item[data-key="baru"]{justify-content:center;text-align:center}
-.nav-item[data-key="baru"] .label{text-align:center}
 a.btn-primary[href="#/permohonan/baru"]{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+
+/* v5.6: tombol aksi di Daftar Permohonan — biru, teks rata tengah (sama dengan Ajukan ke Penyetuju) */
+.aksi-2 .btn-primary.sm, .aksi-2 .btn-secondary.sm {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  min-width: 104px; margin: 2px 4px 2px 0; text-decoration: none;
+}
+.aksi-2 .btn-primary.sm { background: var(--accent); color: #fff !important; border: 0; }
+.aksi-2 .btn-primary.sm:hover { background: var(--accent-hover); }
+.aksi-2 .btn-danger-outline.sm { width: auto; min-width: 104px; display: inline-flex; align-items: center; justify-content: center; margin: 2px 0; }
+/* v5.6: posisi nama produk di login (diatur dari menu Tampilan Login) */
+.lp-txt h5 { margin: 0; }
