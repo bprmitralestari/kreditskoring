@@ -1,23 +1,34 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <!-- Kredit Skoring v5.6 -->
+  <!-- Kredit Skoring v5.7 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Kredit Skoring v5.6</title>
-  <link rel="stylesheet" href="css/tokens.css?v=56">
-  <link rel="stylesheet" href="css/style.css?v=56">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#14286B">
+  <script>
+    /* Tema dipasang sebelum CSS dimuat agar tidak ada kedipan (v5.7) */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("kk_tema"); } catch (e) { /* abaikan */ }
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <title>Kredit Skoring v5.7</title>
+  <link rel="stylesheet" href="css/tokens.css?v=57">
+  <link rel="stylesheet" href="css/style.css?v=57">
 </head>
 <body>
   <div id="app"><div class="boot">Memuat aplikasi…</div></div>
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
-  <script src="js/config.js?v=56"></script>
-  <script src="js/util.js?v=56"></script>
-  <script src="js/api.js?v=56"></script>
-  <script src="js/pages.js?v=56"></script>
-  <script src="js/form.js?v=56"></script>
-  <script src="js/app.js?v=56"></script>
+  <script src="js/config.js?v=57"></script>
+  <script src="js/util.js?v=57"></script>
+  <script src="js/api.js?v=57"></script>
+  <script src="js/pages.js?v=57"></script>
+  <script src="js/form.js?v=57"></script>
+  <script src="js/app.js?v=57"></script>
 </body>
 </html>
