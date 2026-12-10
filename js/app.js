@@ -3,6 +3,49 @@
 // Shell (sidebar & topbar) dibuat sekali; perpindahan menu hanya mengganti konten.
 // Routing berbasis hash: #/dashboard, #/permohonan/ID/edit/1, dst.
 // ============================================================
+// ============================================================
+// TEMA: mode terang / gelap (v5.7)
+// Pilihan disimpan di localStorage. Jika belum pernah dipilih, mengikuti pengaturan sistem.
+// ============================================================
+const Tema = {
+  kunci: 'kk_tema',
+  get() {
+    try {
+      const t = localStorage.getItem(this.kunci);
+      if (t === 'light' || t === 'dark') return t;
+    } catch (e) { /* abaikan */ }
+    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  },
+  terapkan(t) {
+    document.documentElement.dataset.theme = t;
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = t === 'dark' ? '#070B18' : '#14286B';
+    Tema.label();
+  },
+  balik() {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(this.kunci, t); } catch (e) { /* abaikan */ }
+    Tema.terapkan(t);
+  },
+  label() {
+    const gelap = document.documentElement.dataset.theme === 'dark';
+    const html = gelap
+      ? svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') + '<span>Mode terang</span>'
+      : svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>') + '<span>Mode gelap</span>';
+    document.querySelectorAll('[data-tema-btn]').forEach(b => { b.innerHTML = html; });
+  },
+  init() {
+    Tema.terapkan(Tema.get());
+    document.addEventListener('click', e => {
+      if (e.target.closest && e.target.closest('[data-tema-btn]')) Tema.balik();
+    });
+    // Ikuti sistem hanya bila pengguna belum memilih sendiri
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const ikuti = () => { try { if (!localStorage.getItem(Tema.kunci)) Tema.terapkan(Tema.get()); } catch (e) { /* abaikan */ } };
+    if (mq.addEventListener) mq.addEventListener('change', ikuti);
+  },
+};
+
 const MENU = {
   AO: [
     ['dashboard', 'Dashboard', '#/dashboard', 'dashboard'],
@@ -64,6 +107,8 @@ const App = {
   _who: '',
 
   init() {
+    Tema.init();
+    if (Session.get()) Api.restore();              // cache dari tab ini: tampil seketika setelah F5
     window.addEventListener('hashchange', () => App.route());
     if (!location.hash) location.hash = '#/login';
     // Tampilan login dari cache lokal agar langsung muncul, lalu diperbarui dari server
@@ -125,7 +170,8 @@ const App = {
           </div>
         </aside>
         <div class="content">
-          <header class="topbar"><h1 id="pgTitle"></h1></header>
+          <header class="topbar"><h1 id="pgTitle"></h1>
+            <button type="button" class="tema-fab tema-top" data-tema-btn aria-label="Ganti tema"></button></header>
           <main id="main" class="main"></main>
         </div>
       </div>`;
@@ -164,6 +210,7 @@ const App = {
     }
     $$('.nav-item').forEach(a => a.classList.toggle('is-active', a.dataset.key === key));
     $('#pgTitle').textContent = title;
+    Tema.label();
     $('#main').innerHTML = '<div class="skeleton"></div>';
     App.refreshPending();
   },
@@ -213,6 +260,7 @@ const App = {
 
   // Router utama
   async route() {
+    Api.offAll();                                  // langganan halaman sebelumnya dibuang
     const parts = (location.hash || '#/login').slice(2).split('/').map(decodeURIComponent);
     const [page = 'login', a, b, c] = parts;
     const s = Session.get();

@@ -158,6 +158,9 @@ const gayaStyle = (k, src) => {
 // Geser posisi nama produk (px) dari menu Tampilan Login
 const geserStyle = T => `position:relative;left:${Number(T.judul_produk_geser_x) || 0}px;top:${Number(T.judul_produk_geser_y) || 0}px`;
 
+// Bacaan yang ikut dalam panggilan login (satu round-trip ke server, v5.7)
+const MUAT_LOGIN = [['dashboard', {}], ['list', {}], ['sektor', {}]];
+
 Pages.login = () => {
   const T = Object.assign({}, LOGIN_DEFAULT, App.tampilan || {});
   const pOv = Number(T.overlay_persen);
@@ -171,6 +174,7 @@ Pages.login = () => {
     : '';
 
   $('#app').innerHTML = `
+  <button type="button" class="tema-fab" data-tema-btn aria-label="Ganti tema"></button>
   <div class="auth-split">
     <section class="auth-brand">
       ${bgHtml}
@@ -191,6 +195,7 @@ Pages.login = () => {
       </form>
     </section>
   </div>`;
+  Tema.label();
 
   $('#fLogin').onsubmit = async e => {
     e.preventDefault();
@@ -203,7 +208,7 @@ Pages.login = () => {
     }
     const btn = $('#btnLogin');
     btn.disabled = true; btn.textContent = 'Memproses…';
-    const r = await Api.call('login', { u, p });
+    const r = await Api.call('login', { u, p }, { sesudah: MUAT_LOGIN });
     btn.disabled = false; btn.textContent = 'Masuk →';
     if (!r.ok) {
       f.querySelector('[name=p]').value = '';
@@ -331,6 +336,8 @@ Pages.dashboard = async () => {
       </section>
     </div>`;
 
+  // Data diperbarui di latar: render ulang hanya bila ada perubahan
+  Api.on(['dashboard', 'list'], Pages.dashboard);
 };
 
 // ============================================================
@@ -429,6 +436,7 @@ Pages.daftar = async () => {
     if (!r.ok) return Toast.show(r.msg, 'error');
     unduh(r.data, r.name, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   };
+  Api.on('list', load);
   load();
 };
 
@@ -454,6 +462,7 @@ Pages.persetujuan = async () => {
           <td><a class="btn-review btn-primary" href="#/persetujuan/${esc(x.id)}">Review Permohonan →</a></td></tr>`).join('')
         : '<tr><td colspan="7" class="muted">Tidak ada permohonan yang menunggu keputusan Anda.</td></tr>'}
       </tbody></table></div>`;
+  Api.on('list', Pages.persetujuan);
 };
 
 // ============================================================
