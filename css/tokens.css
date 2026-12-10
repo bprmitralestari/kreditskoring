@@ -74,6 +74,17 @@
   --pred-kurang-layak: #F97316;
   --pred-tidak-layak: #EF4444;
 
+  /* ---------- [v5.7] Pesan, chip, dan teks sekunder (berbeda per tema) ---------- */
+  --msg-err-bg: #FEF2F2;   --msg-err-border: #FCA5A5;  --msg-err-text: #7F1D1D;
+  --msg-warn-bg: #FFFBEB;  --msg-warn-border: #FCD34D; --msg-warn-text: #78350F;
+  --msg-ok-bg: #F0FDF4;    --msg-ok-border: #86EFAC;   --msg-ok-text: #14532D;
+  --msg-info-bg: #EFF6FF;  --msg-info-border: #BFDBFE; --msg-info-text: #1E3A8A;
+  --chip-sl: #16A34A; --chip-l: #0891B2; --chip-cl: #B45309; --chip-kl: #C2410C; --chip-tl: #DC2626;
+  --draft-text: #64748B;
+  --violet-text: #7C3AED;
+  --paper: #FFFFFF;        /* latar memo & pratinjau cetak: tetap putih di kedua tema */
+  --input-disabled: #E5E7EB;
+
   /* ---------- Tipografi ---------- */
   --font-display: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
   --font-body: 'Inter', 'Segoe UI', Arial, sans-serif;
@@ -231,7 +242,7 @@ h3 { font-size: var(--fs-card-title); font-weight: 600; }
 .badge-success { background: var(--success-soft); color: var(--success); }
 .badge-waiting { background: var(--accent-badge-soft); color: var(--accent); }
 .badge-danger { background: var(--danger-soft); color: var(--danger); }
-.badge-draft { background: var(--draft-soft); color: #64748B; }
+.badge-draft { background: var(--draft-soft); color: var(--draft-text); }
 
 .table {
   width: 100%;
@@ -299,3 +310,65 @@ h3 { font-size: var(--fs-card-title); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+
+/* ==========================================================
+   [v5.7] MODE GELAP — aktif bila <html data-theme="dark">.
+   Nilai mode terang tetap seperti sebelumnya.
+   ========================================================== */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sidebar-top: #070B18;
+  --sidebar-bottom: #0F1A36;
+  --sidebar-text: #C7D2FE;
+  --sidebar-active: #3B6BF0;
+
+  --accent: #4C7DFF;
+  --accent-hover: #6B93FF;
+  --accent-soft: rgba(76, 125, 255, 0.18);
+  --accent-ring: rgba(76, 125, 255, 0.30);
+  --accent-badge-soft: rgba(76, 125, 255, 0.18);
+  --violet: #A78BFA;
+
+  --bg: #0A0F1E;
+  --surface: #121A2D;
+  --surface-muted: #18223A;
+  --border: #263250;
+  --border-strong: #34415F;
+  --row-divider: #1D2944;
+
+  --text: #E8ECF8;
+  --text-2: #97A3BE;
+  --text-on-accent: #FFFFFF;
+
+  --success: #22C55E;
+  --teal: #22D3EE;
+  --warning: #FBBF24;
+  --orange: #FB923C;
+  --danger: #F87171;
+  --draft: #64748B;
+
+  --success-soft: rgba(34, 197, 94, 0.16);
+  --teal-soft: rgba(34, 211, 238, 0.14);
+  --warning-soft: rgba(251, 191, 36, 0.16);
+  --orange-soft: rgba(251, 146, 60, 0.16);
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --draft-soft: rgba(100, 116, 139, 0.25);
+
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --overlay: rgba(2, 6, 18, 0.72);
+
+  --msg-err-bg: rgba(248, 113, 113, 0.12);  --msg-err-border: rgba(248, 113, 113, 0.40);  --msg-err-text: #FECACA;
+  --msg-warn-bg: rgba(251, 191, 36, 0.12);  --msg-warn-border: rgba(251, 191, 36, 0.40);  --msg-warn-text: #FDE68A;
+  --msg-ok-bg: rgba(34, 197, 94, 0.12);     --msg-ok-border: rgba(34, 197, 94, 0.40);     --msg-ok-text: #BBF7D0;
+  --msg-info-bg: rgba(76, 125, 255, 0.14);  --msg-info-border: rgba(76, 125, 255, 0.45);   --msg-info-text: #BFDBFE;
+  --chip-sl: #4ADE80; --chip-l: #67E8F9; --chip-cl: #FCD34D; --chip-kl: #FDBA74; --chip-tl: #FCA5A5;
+  --draft-text: #94A3B8;
+  --violet-text: #C4B5FD;
+  --input-disabled: #1F2A44;
+}
+/* Kontrol bawaan browser ikut tema */
+:root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { color-scheme: dark; }
